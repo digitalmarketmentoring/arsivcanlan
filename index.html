@@ -1,49 +1,95 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ArsivCanlan</title>
+<title>ArşivCanlan - Resurrect dead product CSVs</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%E2%98%A0%3C/text%3E%3C/svg%3E">
+<meta name="description" content="Resurrect old, broken Turkish product-export CSVs in your browser: encoding, prices, HTML and titles fixed. Nothing is uploaded.">
 <style>
-  :root { --bg:#0e0b14; --fg:#e8e3f0; --mut:#9a90ad; --acc:#9dff6a; --card:#171221; --warn:#ffb86b; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:radial-gradient(1200px 500px at 50% -10%,#2a1a3d,var(--bg)); color:var(--fg); font:16px/1.5 system-ui,sans-serif; }
-  main { max-width:880px; margin:0 auto; padding:32px 16px 64px; }
-  h1 { font-size:2rem; margin:0 0 4px; } h1 span { color:var(--acc); }
-  p.lead { color:var(--mut); margin-top:0; }
-  #drop { border:2px dashed #4a3b66; border-radius:14px; padding:36px 16px; text-align:center; background:var(--card); }
-  #drop.over { border-color:var(--acc); }
-  button, label.btn { background:var(--acc); color:#10200a; border:0; border-radius:8px; padding:10px 16px; font:inherit; font-weight:600; cursor:pointer; }
-  button.ghost { background:transparent; color:var(--acc); border:1px solid var(--acc); }
-  input[type=file] { display:none; }
-  select { background:var(--card); color:var(--fg); border:1px solid #4a3b66; border-radius:8px; padding:8px; font:inherit; }
+  :root { --bg:#0b0813; --bg2:#1d1230; --fg:#ece8f5; --mut:#a79cc0; --acc:#9dff6a; --card:#140f20; --line:#3a2c57; --warn:#ffb86b; --bad:#ff7a90; --old:#3a1822; --new:#17381f; }
+  * { box-sizing:border-box; }
+  html { background:var(--bg); }
+  body { margin:0; background:radial-gradient(1100px 520px at 50% -12%,var(--bg2),var(--bg)) fixed; color:var(--fg); font:16px/1.5 system-ui,sans-serif; }
+  main { max-width:1040px; margin:0 auto; padding:28px 16px 72px; }
+  header { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  h1 { font-size:2.1rem; margin:0 0 4px; letter-spacing:.5px; } h1 span { color:var(--acc); text-shadow:0 0 14px #9dff6a66; }
+  p.lead { color:var(--mut); margin:0 0 20px; max-width:62ch; }
+  :focus-visible { outline:3px solid var(--acc); outline-offset:3px; }
+  #drop { border:2px dashed var(--line); border-radius:16px; padding:28px 16px 22px; text-align:center; background:linear-gradient(180deg,#171028,var(--card)); position:relative; cursor:pointer; }
+  #drop:hover, #drop.over { border-color:var(--acc); box-shadow:0 0 28px #9dff6a22 inset; }
+  .grave { font-size:2.6rem; letter-spacing:.35em; filter:drop-shadow(0 0 8px #9dff6a55); user-select:none; }
+  #drop p { margin:6px 0 2px; font-size:1.1rem; } #drop small { color:var(--mut); }
+  button, label.btn { background:var(--acc); color:#10200a; border:0; border-radius:10px; padding:10px 16px; font:inherit; font-weight:700; cursor:pointer; }
+  button.ghost, label.ghost { background:transparent; color:var(--acc); border:1px solid var(--acc); }
+  button.lang { padding:6px 10px; font-size:.85rem; } button.lang[aria-pressed=true] { background:var(--acc); color:#10200a; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  #go { font-size:1.15rem; padding:13px 26px; animation:pulse 1.8s ease-in-out infinite; }
+  #go:disabled { animation:none; }
+  @keyframes pulse { 0%,100% { box-shadow:0 0 0 0 #9dff6a66; } 50% { box-shadow:0 0 0 14px #9dff6a00; } }
+  @media (prefers-reduced-motion: reduce) { #go { animation:none; } }
+  input[type=file] { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+  select { background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:8px; padding:8px; font:inherit; }
   .row { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; align-items:center; margin-top:14px; }
-  #stats { font-weight:600; margin:24px 0 8px; }
-  .scroll { overflow-x:auto; } table { border-collapse:collapse; width:100%; font-size:.85rem; }
-  th,td { border-bottom:1px solid #2c2340; padding:6px 8px; text-align:left; white-space:nowrap; max-width:260px; overflow:hidden; text-overflow:ellipsis; }
-  th { color:var(--acc); } ul { color:var(--warn); padding-left:20px; font-size:.9rem; }
-  small { color:var(--mut); }
+  #staged { list-style:none; padding:0; margin:14px 0 0; display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  #staged li { background:#241838; border:1px solid var(--line); border-radius:999px; padding:3px 12px; font-size:.85rem; }
+  #dash { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin:26px 0 8px; }
+  .tile { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .tile b { display:block; font-size:1.9rem; color:var(--acc); line-height:1.1; } .tile span { color:var(--mut); font-size:.85rem; }
+  .tile ul { margin:4px 0 0; padding:0; list-style:none; font-size:.85rem; color:var(--fg); } .tile li b { display:inline; font-size:.9rem; }
+  h2 { font-size:1.15rem; margin:26px 0 8px; }
+  .scroll { overflow-x:auto; border:1px solid var(--line); border-radius:12px; }
+  table { border-collapse:collapse; width:100%; font-size:.82rem; }
+  th,td { border-bottom:1px solid #2a1f40; padding:6px 8px; text-align:left; vertical-align:top; max-width:230px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  th { color:var(--acc); background:#120c1e; position:sticky; top:0; }
+  td.old { background:var(--old); color:#ffc9d2; text-decoration:line-through; text-decoration-color:#ff7a9099; }
+  td.new { background:var(--new); color:#d7ffc2; font-weight:600; }
+  td.score b { font-size:1rem; } .s-hi { color:var(--acc); } .s-mid { color:var(--warn); } .s-lo { color:var(--bad); }
+  #issues { color:var(--warn); padding-left:20px; font-size:.88rem; max-height:230px; overflow:auto; } #issues small { color:var(--mut); }
+  .dls { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+  footer { color:var(--mut); font-size:.8rem; margin-top:36px; }
+  .sr { position:absolute; left:-9999px; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Arşiv<span>Canlan</span> &#9760;</h1>
-  <p class="lead">Eski, bozuk karakterli Türkçe ürün CSV'lerini mezardan çıkar: kodlama düzelir, fiyat okunur, başlık 80 karaktere oturur. Dosyan tarayıcıdan çıkmaz.</p>
-  <div id="drop">
-    <p>CSV dosyasını buraya bırak</p>
-    <div class="row">
-      <label class="btn">Dosya seç<input id="file" type="file" accept=".csv,.txt,text/csv"></label>
-      <button id="sample" class="ghost" type="button">Örnek eski dosyayı canlandır</button>
-      <label>Para birimi yoksa: <select id="cur"><option value="">boş bırak</option><option>GBP</option><option>EUR</option><option>USD</option><option>TRY</option></select></label>
+  <header>
+    <div>
+      <h1>Arşiv<span>Canlan</span> &#9760;</h1>
+      <p class="lead" data-i="lead"></p>
     </div>
-    <small>Fiyatlar çevrilmez; sadece okunur ve biçimlenir.</small>
+    <div role="group" aria-label="Language"><button class="lang ghost" id="en" type="button" aria-pressed="true">EN</button> <button class="lang ghost" id="tr" type="button" aria-pressed="false">TR</button></div>
+  </header>
+
+  <div id="drop" tabindex="0" role="button" aria-describedby="dropnote" data-aria="dropAria">
+    <div class="grave" aria-hidden="true">&#9904; &#9760; &#9904;</div>
+    <p data-i="drop"></p>
+    <small id="dropnote" data-i="dropNote"></small>
+    <div class="row">
+      <label class="btn ghost" id="pickLabel"><span data-i="pick"></span><input id="file" type="file" multiple accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values"></label>
+      <button id="sample" class="ghost" type="button" data-i="sample"></button>
+      <label><span data-i="cur"></span> <select id="cur"><option value="" data-i="curNone"></option><option>GBP</option><option>EUR</option><option>USD</option><option>TRY</option></select></label>
+    </div>
+    <ul id="staged" aria-live="polite"></ul>
+    <div class="row"><button id="go" type="button" disabled>Resurrect &#9760;</button></div>
   </div>
-  <section id="result" hidden>
-    <div id="stats"></div>
+
+  <section id="result" hidden aria-live="polite">
+    <div id="dash"></div>
+    <h2 data-i="split"></h2>
     <div class="scroll"><table id="preview"></table></div>
+    <h2 data-i="issuesH"></h2>
     <ul id="issues"></ul>
-    <button id="dl" type="button">Temiz CSV'yi indir</button>
+    <h2 data-i="exportH"></h2>
+    <div class="dls">
+      <button id="dl-clean" type="button"></button>
+      <button id="dl-ebay" class="ghost" type="button"></button>
+      <button id="dl-shopify" class="ghost" type="button"></button>
+      <button id="dl-etsy" class="ghost" type="button"></button>
+    </div>
+    <p><small data-i="exportNote"></small></p>
   </section>
+  <footer data-i="foot"></footer>
 </main>
 <script type="module" src="app.js"></script>
 </body>

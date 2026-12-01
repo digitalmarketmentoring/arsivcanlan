@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "name": "Keep tasks in sync with requirements",
+  "description": "When a requirements.md changes, check that design.md and tasks.md still cover every R-number.",
+  "version": "1",
+  "when": { "type": "fileEdited", "patterns": [".kiro/specs/**/requirements.md"] },
+  "then": { "type": "askAgent", "prompt": "List every requirement id in the edited requirements.md and confirm design.md and tasks.md mention it. Add missing tasks as unchecked items. Do not mark anything done unless the test suite covers it." }
+}

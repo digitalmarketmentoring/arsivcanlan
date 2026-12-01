@@ -2,21 +2,26 @@
 
 const TR = 'tr';
 
-export function decodeBuffer(bytes) {
-  try {
-    return new TextDecoder('utf-8', { fatal: true }).decode(bytes).replace(/^﻿/, '');
-  } catch {
-    return new TextDecoder('windows-1254').decode(bytes); // legacy Turkish code page
-  }
+// R1: per-file encoding detection. UTF-8 (BOM or not) first; otherwise the legacy Turkish code page.
+// ISO-8859-9 and windows-1254 decode identically for every Turkish letter, so one decoder covers both.
+export function detectEncoding(bytes) {
+  if (bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF) return 'utf-8-bom';
+  try { new TextDecoder('utf-8', { fatal: true }).decode(bytes); return 'utf-8'; } catch { return 'windows-1254'; }
 }
 
+export function decodeBuffer(bytes) {
+  const enc = detectEncoding(bytes);
+  if (enc === 'windows-1254') return new TextDecoder('windows-1254').decode(bytes);
+  return new TextDecoder('utf-8').decode(bytes).replace(/^\uFEFF/, '');
+}
+
+// R2: delimiter from the first non-empty line, ignoring delimiters inside quotes.
 export function detectDelimiter(text) {
-  const line = text.split(/\r?\n/, 1)[0] || '';
+  const line = text.split(/\r?\n/).find(l => l.trim() !== '') || '';
+  const count = { ';': 0, ',': 0, '\t': 0, '|': 0 }; let q = false;
+  for (const ch of line) { if (ch === '"') q = !q; else if (!q && ch in count) count[ch]++; }
   let best = ',', n = -1;
-  for (const d of [';', ',', '\t', '|']) {
-    const c = line.split(d).length - 1;
-    if (c > n) { n = c; best = d; }
-  }
+  for (const d of [';', '\t', '|', ',']) if (count[d] > n) { n = count[d]; best = d; }
   return best;
 }
 
@@ -110,26 +115,99 @@ export function mapColumns(header) {
 
 export const OUT_HEADER = ['SKU', 'Title', 'Description', 'Price', 'Currency', 'Quantity', 'ImageURL'];
 
-export function convert(bytesOrText, { defaultCurrency = '' } = {}) {
-  const text = typeof bytesOrText === 'string' ? bytesOrText : decodeBuffer(bytesOrText);
-  const rows = parseCSV(text);
-  if (rows.length < 2) return { rows: [OUT_HEADER], issues: [{ row: 0, msg: 'Dosya boş veya tek satır.' }], stats: { in: 0, out: 0 } };
-  const map = mapColumns(rows[0]); const issues = []; const seen = new Set(); const out = [OUT_HEADER];
-  if (map.title === undefined) issues.push({ row: 1, msg: 'Başlık sütunu bulunamadı.' });
-  if (map.price === undefined) issues.push({ row: 1, msg: 'Fiyat sütunu bulunamadı.' });
-  rows.slice(1).forEach((r, idx) => {
-    const n = idx + 2, get = k => (map[k] === undefined ? '' : (r[map[k]] ?? '').trim());
-    const { title, truncated } = cleanTitle(get('title'));
-    const p = parsePrice(get('price'));
-    const qty = parseInt(get('quantity').replace(/\D/g, ''), 10);
-    const sku = get('sku');
-    if (!title) issues.push({ row: n, msg: 'Başlık boş.' });
-    if (truncated) issues.push({ row: n, msg: 'Başlık 80 karaktere kısaltıldı.' });
-    if (p.value === null) issues.push({ row: n, msg: 'Fiyat okunamadı; boş bırakıldı (uydurulmaz).' });
-    if (sku && seen.has(sku)) issues.push({ row: n, msg: `Yinelenen SKU: ${sku}` });
-    seen.add(sku);
-    out.push([sku, title, stripHtml(fixMojibake(get('description'))), p.value === null ? '' : p.value.toFixed(2),
-      p.value === null ? '' : (p.currency || defaultCurrency), Number.isFinite(qty) ? qty : '', get('image')]);
-  });
-  return { rows: out, issues, stats: { in: rows.length - 1, out: out.length - 1 } };
+const HTML_RE = /<[^>]*>|&(?:amp|lt|gt|quot|nbsp|#39);/;
+const MOJI_RE = /[ÃÄÅ][\u0080-¿]/;
+
+// R7/R8: Listing Quality Score 0-100 with reasons. `meta` carries what the cleaned row can no longer show.
+export function scoreRow(row, meta = {}) {
+  const reasons = []; let score = 100;
+  const rawTitle = meta.rawTitle ?? row.title ?? '';
+  const letters = rawTitle.replace(/[^\p{L}]/gu, '');
+  const upper = letters.replace(/[^\p{Lu}]/gu, '').length;
+  const rawDesc = meta.rawDescription ?? row.description ?? '';
+  const hit = (pts, why) => { score -= pts; reasons.push(why); };
+  if ((row.title ?? '').length > 80 || meta.titleTooLong) hit(20, 'Title longer than 80 characters');
+  if (letters.length > 3 && upper / letters.length > 0.6) hit(10, 'Title is ALL-CAPS');
+  if (row.price === '' || row.price == null) hit(20, 'Price is empty');
+  if (/<[^>]+>/.test(rawDesc)) hit(10, 'Description contained HTML');
+  if (!row.image) hit(15, 'ImageURL is empty');
+  if (meta.duplicateSku) hit(25, 'Duplicate SKU');
+  return { score: Math.max(0, Math.min(100, score)), reasons };
+}
+
+// R3/R10: files are decoded, parsed and cleaned independently, then merged into one result.
+// `files` = [{ name, data }] where data is bytes or text.
+export function convertMany(files, { defaultCurrency = '' } = {}) {
+  const items = []; const issues = []; const seen = new Set(); const fixes = { html: 0, mojibake: 0, truncated: 0, price: 0 };
+  const perFile = [];
+  for (const f of files) {
+    const text = typeof f.data === 'string' ? f.data : decodeBuffer(f.data);
+    const encoding = typeof f.data === 'string' ? 'text' : detectEncoding(f.data);
+    const delimiter = detectDelimiter(text);
+    const rows = parseCSV(text, delimiter);
+    perFile.push({ name: f.name, encoding, delimiter, rows: Math.max(0, rows.length - 1) });
+    const note = (row, msg, code) => issues.push({ file: f.name, row, msg, code });
+    if (rows.length < 2) { note(0, 'Dosya boş veya tek satır.', 'empty'); continue; }
+    const map = mapColumns(rows[0]);
+    if (map.title === undefined) note(1, 'Başlık sütunu bulunamadı.', 'no-title-col');
+    if (map.price === undefined) note(1, 'Fiyat sütunu bulunamadı.', 'no-price-col');
+    rows.slice(1).forEach((r, idx) => {
+      const n = idx + 2, get = k => (map[k] === undefined ? '' : (r[map[k]] ?? '').trim());
+      const raw = { sku: get('sku'), title: get('title'), description: get('description'), price: get('price'), quantity: get('quantity'), image: get('image') };
+      const { title, truncated } = cleanTitle(raw.title);
+      const p = parsePrice(raw.price);
+      const qty = parseInt(raw.quantity.replace(/\D/g, ''), 10);
+      const dup = !!raw.sku && seen.has(raw.sku);
+      if (!title) note(n, 'Başlık boş.', 'empty-title');
+      if (truncated) note(n, 'Başlık 80 karaktere kısaltıldı.', 'truncated');
+      if (p.value === null) note(n, 'Fiyat okunamadı; boş bırakıldı (uydurulmaz).', 'price');
+      if (dup) note(n, `Yinelenen SKU: ${raw.sku}`, 'dup-sku');
+      if (!raw.image) note(n, 'ImageURL eksik', 'no-image');
+      seen.add(raw.sku);
+      if (HTML_RE.test(raw.title + raw.description)) fixes.html++;
+      if ([raw.title, raw.description].some(v => MOJI_RE.test(v) && fixMojibake(v) !== v)) fixes.mojibake++;
+      if (truncated) fixes.truncated++;
+      if (p.value !== null) fixes.price++;
+      const clean = {
+        sku: raw.sku, title, description: stripHtml(fixMojibake(raw.description)),
+        price: p.value === null ? '' : p.value.toFixed(2),
+        currency: p.value === null ? '' : (p.currency || defaultCurrency),
+        quantity: Number.isFinite(qty) ? qty : '', image: raw.image,
+      };
+      const q = scoreRow(clean, { rawTitle: raw.title, rawDescription: raw.description, duplicateSku: dup, titleTooLong: truncated });
+      items.push({ file: f.name, line: n, raw, clean, score: q.score, reasons: q.reasons });
+    });
+  }
+  const rows = [OUT_HEADER, ...items.map(i => { const c = i.clean; return [c.sku, c.title, c.description, c.price, c.currency, c.quantity, c.image]; })];
+  const resurrected = items.filter(i => i.clean.title).length;
+  const avgScore = items.length ? Math.round(items.reduce((a, i) => a + i.score, 0) / items.length) : 0;
+  return { rows, items, issues, perFile, fixes,
+    stats: { in: items.length, out: items.length, resurrected, avgScore, files: files.length } };
+}
+
+// Single-file entry point kept for callers and tests that only have one file.
+export function convert(bytesOrText, opts = {}) {
+  const r = convertMany([{ name: 'file.csv', data: bytesOrText }], opts);
+  if (r.items.length === 0 && r.issues[0]?.code === 'empty') r.stats = { ...r.stats, in: 0, out: 0 };
+  return r;
+}
+
+// R11/R12: marketplace templates. Only source data is used; every other cell is an empty string.
+export const TEMPLATES = {
+  ebay: { label: 'eBay File Exchange', file: 'ebay_file_exchange.csv',
+    header: ['Action', 'Title', 'Category', 'Price', 'Quantity', 'Format', 'Duration', 'Description', 'PicURL', 'Site'],
+    row: c => ['', c.title, '', c.price, c.quantity, '', '', c.description, c.image, ''] },
+  shopify: { label: 'Shopify product import', file: 'shopify_products.csv',
+    header: ['Handle', 'Title', 'Body (HTML)', 'Vendor', 'Tags', 'Published', 'Variant Price', 'Variant Inventory Qty', 'Image Src', 'Image Alt Text'],
+    row: c => [handle(c.title), c.title, escapeHtml(c.description), '', '', '', c.price, c.quantity, c.image, ''] },
+  etsy: { label: 'Etsy listing', file: 'etsy_listings.csv',
+    header: ['title', 'description', 'price', 'quantity', 'image1'],
+    row: c => [c.title, c.description, c.price, c.quantity, c.image] },
+};
+const escapeHtml = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const handle = t => t.toLocaleLowerCase(TR).replace(/ı/g, 'i').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+export function toTemplate(kind, items) {
+  const t = TEMPLATES[kind];
+  return toCSV([t.header, ...items.map(i => t.row(i.clean))]);
 }
