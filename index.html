@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ArsivCanlan</title>
+<style>
+  :root { --bg:#0e0b14; --fg:#e8e3f0; --mut:#9a90ad; --acc:#9dff6a; --card:#171221; --warn:#ffb86b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:radial-gradient(1200px 500px at 50% -10%,#2a1a3d,var(--bg)); color:var(--fg); font:16px/1.5 system-ui,sans-serif; }
+  main { max-width:880px; margin:0 auto; padding:32px 16px 64px; }
+  h1 { font-size:2rem; margin:0 0 4px; } h1 span { color:var(--acc); }
+  p.lead { color:var(--mut); margin-top:0; }
+  #drop { border:2px dashed #4a3b66; border-radius:14px; padding:36px 16px; text-align:center; background:var(--card); }
+  #drop.over { border-color:var(--acc); }
+  button, label.btn { background:var(--acc); color:#10200a; border:0; border-radius:8px; padding:10px 16px; font:inherit; font-weight:600; cursor:pointer; }
+  button.ghost { background:transparent; color:var(--acc); border:1px solid var(--acc); }
+  input[type=file] { display:none; }
+  select { background:var(--card); color:var(--fg); border:1px solid #4a3b66; border-radius:8px; padding:8px; font:inherit; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; align-items:center; margin-top:14px; }
+  #stats { font-weight:600; margin:24px 0 8px; }
+  .scroll { overflow-x:auto; } table { border-collapse:collapse; width:100%; font-size:.85rem; }
+  th,td { border-bottom:1px solid #2c2340; padding:6px 8px; text-align:left; white-space:nowrap; max-width:260px; overflow:hidden; text-overflow:ellipsis; }
+  th { color:var(--acc); } ul { color:var(--warn); padding-left:20px; font-size:.9rem; }
+  small { color:var(--mut); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Arşiv<span>Canlan</span> &#9760;</h1>
+  <p class="lead">Eski, bozuk karakterli Türkçe ürün CSV'lerini mezardan çıkar: kodlama düzelir, fiyat okunur, başlık 80 karaktere oturur. Dosyan tarayıcıdan çıkmaz.</p>
+  <div id="drop">
+    <p>CSV dosyasını buraya bırak</p>
+    <div class="row">
+      <label class="btn">Dosya seç<input id="file" type="file" accept=".csv,.txt,text/csv"></label>
+      <button id="sample" class="ghost" type="button">Örnek eski dosyayı canlandır</button>
+      <label>Para birimi yoksa: <select id="cur"><option value="">boş bırak</option><option>GBP</option><option>EUR</option><option>USD</option><option>TRY</option></select></label>
+    </div>
+    <small>Fiyatlar çevrilmez; sadece okunur ve biçimlenir.</small>
+  </div>
+  <section id="result" hidden>
+    <div id="stats"></div>
+    <div class="scroll"><table id="preview"></table></div>
+    <ul id="issues"></ul>
+    <button id="dl" type="button">Temiz CSV'yi indir</button>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

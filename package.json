@@ -1,0 +1,2 @@
+{ "name": "arsivcanlan", "version": "0.1.0", "type": "module", "license": "MIT",
+  "scripts": { "test": "node --test test/lib.test.js", "start": "python3 -m http.server 8080" } }
