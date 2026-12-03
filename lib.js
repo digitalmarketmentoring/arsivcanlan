@@ -43,6 +43,11 @@ export function parseCSV(text, delim = detectDelimiter(text)) {
   return rows;
 }
 
+function guardCell(v) {
+  const s = String(v ?? '');
+  return /^[=\-+@\t\r]/.test(s) ? "'" + s : s;
+}
+
 export function toCSV(rows) {
   const esc = v => { v = String(v ?? ''); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
   return rows.map(r => r.map(esc).join(',')).join('\r\n') + '\r\n';
@@ -146,7 +151,7 @@ export function convertMany(files, { defaultCurrency = '' } = {}) {
     const delimiter = detectDelimiter(text);
     const rows = parseCSV(text, delimiter);
     perFile.push({ name: f.name, encoding, delimiter, rows: Math.max(0, rows.length - 1) });
-    const note = (row, msg, code) => issues.push({ file: f.name, row, msg, code });
+    const note = (row, msg, code, sku = '') => issues.push({ file: f.name, row, msg, code, sku });
     if (rows.length < 2) { note(0, 'Dosya boş veya tek satır.', 'empty'); continue; }
     const map = mapColumns(rows[0]);
     if (map.title === undefined) note(1, 'Başlık sütunu bulunamadı.', 'no-title-col');
@@ -158,11 +163,11 @@ export function convertMany(files, { defaultCurrency = '' } = {}) {
       const p = parsePrice(raw.price);
       const qty = parseInt(raw.quantity.replace(/\D/g, ''), 10);
       const dup = !!raw.sku && seen.has(raw.sku);
-      if (!title) note(n, 'Başlık boş.', 'empty-title');
-      if (truncated) note(n, 'Başlık 80 karaktere kısaltıldı.', 'truncated');
-      if (p.value === null) note(n, 'Fiyat okunamadı; boş bırakıldı (uydurulmaz).', 'price');
-      if (dup) note(n, `Yinelenen SKU: ${raw.sku}`, 'dup-sku');
-      if (!raw.image) note(n, 'ImageURL eksik', 'no-image');
+      if (!title) note(n, 'Başlık boş.', 'empty-title', raw.sku);
+      if (truncated) note(n, 'Başlık 80 karaktere kısaltıldı.', 'truncated', raw.sku);
+      if (p.value === null) note(n, 'Fiyat okunamadı; boş bırakıldı (uydurulmaz).', 'price', raw.sku);
+      if (dup) note(n, `Yinelenen SKU: ${raw.sku}`, 'dup-sku', raw.sku);
+      if (!raw.image) note(n, 'ImageURL eksik', 'no-image', raw.sku);
       seen.add(raw.sku);
       if (HTML_RE.test(raw.title + raw.description)) fixes.html++;
       if ([raw.title, raw.description].some(v => MOJI_RE.test(v) && fixMojibake(v) !== v)) fixes.mojibake++;
@@ -210,4 +215,47 @@ const handle = t => t.toLocaleLowerCase(TR).replace(/ı/g, 'i').normalize('NFD')
 export function toTemplate(kind, items) {
   const t = TEMPLATES[kind];
   return toCSV([t.header, ...items.map(i => t.row(i.clean))]);
+}
+
+const ISSUE_STRINGS_EN = {
+  'empty':       { explanation: 'File is empty or contains only a header row.',             fix: 'Add data rows to the file before uploading.' },
+  'no-title-col':{ explanation: 'No title column was found in the file header.',            fix: 'Add a column named Title, Baslik, or UrunAdi.' },
+  'no-price-col':{ explanation: 'No price column was found in the file header.',            fix: 'Add a column named Price, Fiyat, or SatisFiyati.' },
+  'empty-title': { explanation: 'This row has no title value.',                             fix: 'Enter a product title for this row.' },
+  'price':       { explanation: 'The price value could not be parsed; left empty.',         fix: 'Correct the price to a numeric format such as 1.249,90.' },
+  'dup-sku':     { explanation: 'This SKU appears more than once in the input.',            fix: 'Assign a unique SKU to each product row.' },
+  'truncated':   { explanation: 'The title was longer than 80 characters and was cut.',     fix: 'Shorten the title to 80 characters or fewer.' },
+  'no-image':    { explanation: 'No image URL was provided for this row.',                  fix: 'Add an image URL to the ImageURL column.' },
+};
+
+const ISSUE_STRINGS_TR = {
+  'empty':       { explanation: 'Dosya boş veya yalnızca başlık satırı içeriyor.',          fix: 'Yüklemeden önce dosyaya veri satırları ekle.' },
+  'no-title-col':{ explanation: 'Dosya başlığında başlık sütunu bulunamadı.',               fix: 'Title, Baslik veya UrunAdi adında bir sütun ekle.' },
+  'no-price-col':{ explanation: 'Dosya başlığında fiyat sütunu bulunamadı.',                fix: 'Price, Fiyat veya SatisFiyati adında bir sütun ekle.' },
+  'empty-title': { explanation: 'Bu satırda başlık değeri yok.',                            fix: 'Bu satır için bir ürün başlığı gir.' },
+  'price':       { explanation: 'Fiyat değeri okunamadı; boş bırakıldı (uydurulmaz).',      fix: 'Fiyatı 1.249,90 gibi sayısal bir biçimde düzelt.' },
+  'dup-sku':     { explanation: 'Bu SKU girdide birden fazla kez geçiyor.',                 fix: 'Her ürün satırına benzersiz bir SKU ata.' },
+  'truncated':   { explanation: 'Başlık 80 karakterden uzundu ve kısaltıldı.',              fix: 'Başlığı 80 karakter veya daha kısa yap.' },
+  'no-image':    { explanation: 'Bu satır için resim URL\'si girilmemiş.',                  fix: 'ImageURL sütununa bir resim URL\'si ekle.' },
+};
+
+export function toIssueReport(issues, lang) {
+  const ERROR_CODES = new Set(['empty', 'no-title-col', 'no-price-col', 'empty-title', 'price', 'dup-sku']);
+  const strings = lang === 'tr' ? ISSUE_STRINGS_TR : ISSUE_STRINGS_EN;
+
+  const rows = issues.map(issue => {
+    const severity = ERROR_CODES.has(issue.code) ? 'error' : 'warning';
+    const s = strings[issue.code] ?? { explanation: issue.msg, fix: '' };
+    return [guardCell(issue.file), issue.row, guardCell(issue.sku), issue.code, severity, s.explanation, s.fix];
+  });
+
+  // Stable sort: errors before warnings; within same severity, preserve original order.
+  rows.sort((a, b) => {
+    const sa = a[4] === 'error' ? 0 : 1;
+    const sb = b[4] === 'error' ? 0 : 1;
+    return sa - sb;
+  });
+
+  const header = ['File', 'Row', 'SKU', 'Issue Type', 'Severity', 'Explanation', 'Suggested Fix'];
+  return toCSV([header, ...rows]);
 }

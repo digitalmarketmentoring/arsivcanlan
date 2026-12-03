@@ -1,0 +1,298 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Patch `convertMany` in `lib.js` to record `sku` on every issue object": [
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293748257
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293750060
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293782113
+      }
+    ],
+    "2.1 Implement `guardCell(value)` as a non-exported function in `lib.js`.": [
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293748258
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293784386
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293802469
+      }
+    ],
+    "3.1 Add `ISSUE_STRINGS_EN` and `ISSUE_STRINGS_TR` private constants.": [
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293748259
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293804138
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293829241
+      }
+    ],
+    "3.2 Implement and export `toIssueReport(issues, lang)`.": [
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293748260
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293831494
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293872203
+      }
+    ],
+    "4.1 Write unit tests for the `convertMany` patch (task 1).": [
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293748261
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293874439
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796294232376
+      }
+    ],
+    "4.2 Write unit tests for `toIssueReport` with known codes.": [
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293748262
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293876191
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796294233941
+      }
+    ],
+    "4.3 Write property test for P1 (Exact header) and P2 (No invented rows).": [
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293748263
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796294236222
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796294280451
+      }
+    ],
+    "4.4 Write property test for P3 (Errors before warnings) and P4 (Stable sort within same severity).": [
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293748265
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796294238239
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796294282179
+      }
+    ],
+    "4.5 Write property test for P5 (Severity classification correctness).": [
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293748266
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796294240071
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796294620561
+      }
+    ],
+    "4.6 Write property test for P6 (Explanation and fix strings match approved tables).": [
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293748267
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796294241814
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796294622588
+      }
+    ],
+    "4.7 Write property test for P7 (Same-filename SKU correctness).": [
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293748267
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796294243395
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796294654209
+      }
+    ],
+    "4.8 Write property test for P8 (Formula-injection guard).": [
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293748269
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796294245176
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796294656008
+      }
+    ],
+    "5. Checkpoint — run the full test suite": [
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293748270
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796294658280
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796294663347
+      }
+    ],
+    "6. Update `app.js` with import, labels, button handler, and visibility logic": [
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293748271
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796294665340
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796294717104
+      }
+    ],
+    "7. Add the download button to `index.html`": [
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293748272
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796294667121
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796294719509
+      }
+    ],
+    "8. Final checkpoint — verify end-to-end behaviour": [
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293748274
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796294721547
+      },
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796294734888
+      }
+    ],
+    "2. Add `guardCell` private helper in `lib.js`": [
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293802470
+      }
+    ],
+    "3. Add string tables and `toIssueReport` in `lib.js`": [
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796293872204
+      }
+    ],
+    "4. Write property tests and unit tests in `test/lib.test.js`": [
+      {
+        "executionId": "17600c63-d69f-4648-a6da-7e072ca9cc3d",
+        "chatSessionId": "sess_141d098a-9f2d-4c1b-b331-cab089c9e6bb",
+        "timestamp": 1796294656010
+      }
+    ]
+  }
+}

@@ -1,7 +1,5 @@
 # ArşivCanlan - Devpost submission (Kiroween 2026, category: Resurrection)
 
-Status: DRAFT for Akin's review. Do not submit before the open points at the bottom are settled.
-
 ## Title
 ArşivCanlan: resurrect dead Turkish product-export CSVs
 
@@ -11,7 +9,7 @@ Old, broken e-commerce exports come back to life in your browser: encoding, pric
 ## Links
 - Live app: https://digitalmarketmentoring.github.io/arsivcanlan/
 - Public repo (MIT, `.kiro/` committed): https://github.com/digitalmarketmentoring/arsivcanlan
-- Demo video (under 3 minutes, YouTube): https://youtu.be/kE533O-eVpc  (currently UNLISTED; the rules require it to be publicly visible)
+- Demo video (under 3 minutes, YouTube): https://youtu.be/kE533O-eVpc
 - No login needed. Judges: open the live app, click "Load the sample dead files", then "Resurrect".
 
 ## Inspiration
@@ -25,7 +23,8 @@ Drop one or more old CSV/TSV files into the graveyard and press Resurrect. Arşi
 - gives every row a Listing Quality Score (0-100) with reasons, and shows a dashboard (rows resurrected, average score, fixes by kind),
 - shows a before/after view where every changed cell is highlighted,
 - reports duplicate SKUs, empty titles, missing columns and missing images,
-- exports a clean CSV or one-click eBay File Exchange, Shopify and Etsy files; any field with no source data stays empty.
+- exports a clean CSV or one-click eBay File Exchange, Shopify and Etsy files; any field with no source data stays empty,
+- downloads an Issues Report: every problem the app really found, errors first, with file, row, SKU, a plain-language explanation and a suggested fix, in English or Turkish.
 Everything runs in the browser. No server, no account, no upload. The interface is English with a Turkish switch.
 
 ## How we built it with Kiro
@@ -33,9 +32,10 @@ All of this is visible in the repo under `.kiro/`.
 - Spec-driven development: `.kiro/specs/arsiv-canlan/` (v1) and `.kiro/specs/arsiv-canlan-v2/` hold EARS-style requirements with acceptance criteria. v2 has 16 numbered requirements (R1-R16), a design document that maps each one to code and records the interpretations we had to make (for example the Listing Quality Score rule "title > 80 characters after clean" can never fire on an already-cleaned title, so it is applied to the raw title), and a task list.
 - Steering: `.kiro/steering/` (product, tech, structure) fixes the hard rules once: never convert currency, never invent missing data, zero dependencies, core logic only in `lib.js`.
 - Agent hooks: `.kiro/hooks/test-on-save.kiro.hook` asks the agent to run the tests whenever `lib.js` or a test changes; `spec-sync.kiro.hook` asks it to keep tasks aligned with requirements when a requirements file changes.
-- Property-style tests: CSV round trip, title length <= 80, price round trip for tr-TR and en-GB formatting, score always within 0-100, N files x M rows = N*M output rows, and marketplace headers equal after every conversion. 18 tests, run with `npm test`.
-- Custom agents, MCP, Powers, Kiro CLI/Web/Crew: not used. We are not claiming them.
-- EMİN DEĞİLİM: which parts of the v1/v2 implementation were produced inside the Kiro IDE chat versus written outside it, and what the hooks actually caught during development. Akin must fill this in from what really happened before submitting; the version 2 code and tests in the final commit were written with Claude Code against the Kiro spec.
+- Kiro CLI, spec mode, end to end: the Issues Report feature (`.kiro/specs/issues-report/`) was built with Kiro CLI 3.8.1. Kiro wrote `requirements.md`, then `design.md` and `tasks.md`, then the code in `lib.js`, `app.js` and `index.html` and 16 new tests, following the steering files. We reviewed the requirements before any code existed and asked for two changes: carry the SKU on the issue itself (two uploaded files can share a name), and guard cells that a spreadsheet could run as a formula. Both became numbered requirements with their own tests.
+- Property-style tests: CSV round trip, title length <= 80, price round trip for tr-TR and en-GB formatting, score always within 0-100, N files x M rows = N*M output rows, marketplace headers equal after every conversion, and eight properties for the Issues Report (no invented rows, errors before warnings, stable order, formula guard and others). 34 tests, run with `npm test`.
+
+Who wrote what, plainly: the version 2 code and its 18 tests were written with Claude Code against the Kiro spec format. The Issues Report spec, code and tests were written by Kiro CLI; the prompts to Kiro were written and its output reviewed with Claude Code. Custom agents, MCP, Powers, Kiro Web and Crew were not used.
 
 ## Challenges
 - Price ambiguity: "1.234" is one thousand two hundred thirty-four in Turkish notation but 1.234 in English. We treat a dot followed by exactly three digits as a thousands separator and document it.
@@ -46,17 +46,10 @@ All of this is visible in the repo under `.kiro/`.
 ## What's next
 - Optional AI-assisted title rewriting for English-language marketplaces (bring-your-own key, off by default).
 - More legacy encodings and header dialects, and a check against each marketplace's current upload template.
-- A shareable issues report.
 
 ## Built with
-JavaScript (ES modules), HTML, CSS, Node test runner, GitHub Pages, Kiro.
+JavaScript (ES modules), HTML, CSS, Node test runner, GitHub Pages, Kiro (specs, steering, hooks, Kiro CLI).
 
 ## Disclosures
 - The repository was created during the Submission Period (first commit 1 December 2026).
 - The demo voice-over is AI-generated (HeyGen); the screen footage is a real recording of the live app and the repo's `.kiro/` files.
-
-## Open points before submitting (for Akin)
-1. Video visibility: Devpost rules say the YouTube video must be publicly visible; it is unlisted now. Set it to Public (or confirm unlisted is acceptable) before the final Submit.
-2. Kiro usage: fill the EMİN DEĞİLİM line above truthfully. "Insufficient use of Kiro" is a disqualification reason; consider running the remaining work or a few spec tasks in the Kiro IDE and adding a short screen clip.
-3. Optional bonuses: Social Blitz post (must start with #KiroweenHackathon26) and a blog post mentioning Kiroween 2026 were not made.
-4. Deadline: 4 December 2026, 2:00 pm Pacific (22:00 UK).

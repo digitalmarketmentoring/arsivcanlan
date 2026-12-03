@@ -27,6 +27,7 @@ Open the page, click "Load the sample dead files", press "Resurrect", download t
 - Listing Quality Score (0-100) with reasons for every row.
 - Dashboard: rows resurrected, average score, fixes by kind.
 - Export: clean CSV, eBay File Exchange, Shopify product import, Etsy listing. Cells with no source data stay empty.
+- Issues Report (CSV): every problem found, errors first, with a plain explanation and a suggested fix. Cells a spreadsheet could run as a formula are neutralised.
 - English / Turkish interface, keyboard accessible.
 
 ## Layout
@@ -35,7 +36,7 @@ Open the page, click "Load the sample dead files", press "Resurrect", download t
 - `app.js`, `index.html` UI
 - `test/lib.test.js` unit + property tests
 - `sample/` two deliberately broken sample files
-- `.kiro/` specs (v1 and v2), steering and hooks used to drive the build
+- `.kiro/` specs (v1, v2 and issues-report), steering and hooks used to drive the build. `issues-report` was specified, coded and tested with Kiro CLI
 
 The marketplace files follow the column lists in `.kiro/specs/arsiv-canlan-v2/requirements.md` (R11). Check your marketplace's current
 upload template before bulk upload; Action, Category, Format, Duration and Site are left empty on purpose.

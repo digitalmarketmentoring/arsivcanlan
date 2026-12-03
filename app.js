@@ -1,4 +1,4 @@
-import { convertMany, toCSV, toTemplate, TEMPLATES } from './lib.js';
+import { convertMany, toCSV, toTemplate, TEMPLATES, toIssueReport } from './lib.js';
 const $ = id => document.getElementById(id);
 
 const T = {
@@ -17,6 +17,7 @@ const T = {
     row: 'row', code: { empty: 'File is empty or has one line.', 'no-title-col': 'No title column found.', 'no-price-col': 'No price column found.',
       'empty-title': 'Title is empty.', truncated: 'Title shortened to 80 characters.', price: 'Price unreadable; left empty (never invented).',
       'dup-sku': 'Duplicate SKU.', 'no-image': 'ImageURL missing.' },
+    dlIssues: 'Issues Report',
   },
   tr: {
     lead: "Eski, bozuk karakterli Türkçe ürün CSV'lerini mezardan çıkar: kodlama düzelir, fiyat okunur, HTML temizlenir, başlık 80 karaktere oturur. Dosyan tarayıcıdan çıkmaz.",
@@ -31,6 +32,7 @@ const T = {
     files: 'dosya', before: 'önce', after: 'sonra', cleanBtn: 'Temiz CSV', empty: 'Önce en az bir dosya ekle.',
     col: { sku: 'SKU', title: 'Başlık', price: 'Fiyat', description: 'Açıklama', image: 'Görsel', score: 'Puan' },
     row: 'Satır', code: null,
+    dlIssues: 'Sorun Raporu',
   },
 };
 let lang = 'en', staged = [], result = null;
@@ -43,6 +45,7 @@ function paintStatic() {
   $('en').setAttribute('aria-pressed', lang === 'en'); $('tr').setAttribute('aria-pressed', lang === 'tr');
   $('dl-clean').textContent = '⬇ ' + t().cleanBtn;
   for (const k of Object.keys(TEMPLATES)) $('dl-' + k).textContent = '⬇ ' + TEMPLATES[k].label;
+  $('dl-issues').textContent = '⬇ ' + t().dlIssues;
   paintStaged(); if (result) paintResult();
 }
 function paintStaged() {
@@ -124,6 +127,7 @@ $('go').addEventListener('click', () => {
 });
 $('dl-clean').addEventListener('click', () => result && download('arsivcanlan_clean.csv', toCSV(result.rows)));
 for (const k of Object.keys(TEMPLATES)) $('dl-' + k).addEventListener('click', () => result && download(TEMPLATES[k].file, toTemplate(k, result.items)));
+$('dl-issues').addEventListener('click', () => result && download('arsivcanlan_issues.csv', toIssueReport(result.issues, lang)));
 $('en').addEventListener('click', () => { lang = 'en'; paintStatic(); });
 $('tr').addEventListener('click', () => { lang = 'tr'; paintStatic(); });
 paintStatic();
