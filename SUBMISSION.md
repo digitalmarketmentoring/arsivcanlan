@@ -9,7 +9,7 @@ Old, broken e-commerce exports come back to life in your browser: encoding, pric
 ## Links
 - Live app: https://digitalmarketmentoring.github.io/arsivcanlan/
 - Public repo (MIT, `.kiro/` committed): https://github.com/digitalmarketmentoring/arsivcanlan
-- Demo video (under 3 minutes, YouTube): https://youtu.be/kE533O-eVpc
+- Demo video (under 3 minutes, YouTube): https://youtu.be/273mPZUzqhI
 - No login needed. Judges: open the live app, click "Load the sample dead files", then "Resurrect".
 
 ## Inspiration
